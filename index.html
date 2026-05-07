@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0f0f0f">
+<title>Le Board</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0f;
+  --bg2: #161616;
+  --bg3: #1e1e1e;
+  --bg4: #262626;
+  --bg5: #2e2e2e;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --border3: rgba(255,255,255,0.18);
+  --text: #f0f0f0;
+  --text2: #888;
+  --text3: #555;
+  --orange: #E8722A;
+  --orange2: #C45A1A;
+  --orange-dim: rgba(232,114,42,0.15);
+  --red: #E24B4A;
+  --red-dim: rgba(226,75,74,0.12);
+  --amber: #E8A020;
+  --amber-dim: rgba(232,160,32,0.12);
+  --green: #52A85C;
+  --green-dim: rgba(82,168,92,0.12);
+  --blue: #4A90D9;
+  --blue-dim: rgba(74,144,217,0.12);
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --sidebar: 220px;
+  --c-fl: #E8722A;
+  --c-he: #E24B4A;
+  --c-fr: #4A90D9;
+  --c-yo: #888780;
+  --c-th: #8B7FD4;
+  --c-fd: #52A85C;
+  --c-to: #D4A843;
+  --c-ca: #3BB8A8;
+  --c-se: #C67AB8;
+  --c-al: #7BB5E8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg5); border-radius: 99px; }
+
+/* ── SPLASH ── */
+#splash {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px;
+}
+.splash-icon {
+  width: 80px; height: 80px; border-radius: 22px;
+  background: var(--orange);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px;
+}
+.splash-bar { border-radius: 2px; background: white; }
+.splash-title { font-size: 32px; font-weight: 700; letter-spacing: -0.04em; }
+.splash-title span { color: var(--orange); font-weight: 300; }
+.splash-loader {
+  width: 40px; height: 2px; background: var(--bg3);
+  border-radius: 99px; overflow: hidden; margin-top: 12px;
+}
+.splash-loader-bar {
+  height: 100%; background: var(--orange); border-radius: 99px;
+  animation: load 1.4s ease forwards;
+}
+@keyframes load { from { width: 0; } to { width: 100%; } }
+
+/* ── LOGIN ── */
+#login {
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--bg);
+  display: none;
+  overflow-y: auto;
+}
+.login-inner {
+  min-height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 20px;
+}
+.login-logo {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 40px;
+}
+.login-logo-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: var(--orange);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 5px;
+}
+.login-logo-icon .bar { border-radius: 1.5px; background: white; }
+.login-logo-text { font-size: 28px; font-weight: 700; letter-spacing: -0.04em; }
+.login-logo-text span { color: var(--orange); font-weight: 300; }
+.login-card {
+  width: 100%; max-width: 420px;
+  background: var(--bg2);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+}
+.login-section-title {
+  font-size: 11px; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.12em;
+  margin-bottom: 14px; font-weight: 500;
+}
+.user-btn {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg3);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.14s;
+  width: 100%; text-align: left;
+  margin-bottom: 6px;
+}
+.user-btn:hover, .user-btn:active { background: var(--bg4); border-color: var(--border2); }
+.avatar {
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: white; flex-shrink: 0;
+  overflow: hidden; position: relative;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.avatar-initials { position: relative; z-index: 1; }
+.user-btn-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.login-divider {
+  display: flex; align-items: center; gap: 10px;
+  margin: 18px 0; color: var(--text3); font-size: 12px;
+}
+.login-divider::before, .login-divider::after {
+  content: ''; flex: 1; height: 0.5px; background: var(--border2);
+}
+.collab-select {
+  width: 100%; padding: 12px 14px;
+  background: var(--bg3); border: 0.5px solid var(--border2);
+  border-radius: var(--radius); color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  cursor: pointer; appearance: none; margin-bottom: 10px;
+}
+.collab-select:focus { outline: none; border-color: var(--orange); }
+.btn-collab-login {
+  width: 100%; padding: 12px;
+  background: var(--bg4); border: 0.5px solid var(--border2);
+  border-radius: var(--radius); color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  font-weight: 500; cursor: pointer; transition: all 0.14s;
+}
+.btn-collab-login:hover { background: var(--bg5); }
+
+/* ── APP SHELL ── */
+#app { display: none; height: 100%; }
+.layout { display: flex; height: 100%; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar); flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 0.5px solid var(--border);
+  display: flex; flex-direction: column;
+  height: 100%; overflow: hidden;
+}
+.sidebar-top {
+  padding: 18px 16px 14px;
+  border-bottom: 0.5px solid var(--border);
+}
+.sidebar-logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-logo-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: var(--orange); flex-shrink: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px;
+}
+.sidebar-logo-icon .bar { border-radius: 1px; background: white; }
+.sidebar-logo-name { font-size: 16px; font-weight: 700; letter-spacing: -0.03em; }
+.sidebar-logo-name span { color: var(--orange); font-weight: 300; }
+.sidebar-nav { flex: 1; padding: 10px 8px; overflow-y: auto; }
+.nav-group-title {
+  font-size: 10px; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.12em;
+  padding: 12px 8px 6px; font-weight: 500;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 8px;
+  font-size: 13px; color: var(--text2);
+  cursor: pointer; transition: all 0.12s;
+  margin-bottom: 1px; border: none;
+  background: none; width: 100%; text-align: left;
+  position: relative;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--orange-dim); color: var(--orange); font-weight: 500; }
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-badge {
+  margin-left: auto; background: var(--orange);
+  color: white; font-size: 10px; font-weight: 700;
+  padding: 1px 6px; border-radius: 99px; min-width: 18px; text-align: center;
+}
+.sidebar-bottom {
+  padding: 12px;
+  border-top: 0.5px solid var(--border);
+}
+.sidebar-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: var(--radius);
+  cursor: pointer; transition: all 0.12s;
+}
+.sidebar-user:hover { background: var(--bg3); }
+.sidebar-user-info { flex: 1; min-width: 0; }
+.sidebar-user-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-user-role { font-size: 11px; color: var(--text3); }
+.logout-btn {
+  background: none; border: none; color: var(--text3);
+  cursor: pointer; padding: 4px; border-radius: 6px;
+  transition: all 0.12s; flex-shrink: 0;
+}
+.logout-btn:hover { background: var(--bg4); color: var(--text); }
+.logout-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.topbar {
+  padding: 16px 24px 0;
+  flex-shrink: 0;
+}
+.topbar-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.page-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+.page-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.topbar-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: var(--radius);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; border: 0.5px solid var(--border2);
+  background: var(--bg3); color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.12s; white-space: nowrap;
+}
+.btn:hover { background: var(--bg4); }
+.btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn-primary { background: var(--orange); color: white; border-color: transparent; }
+.btn-primary:hover { background: var(--orange2); }
+.btn-danger { background: var(--red-dim); color: var(--red); border-color: rgba(226,75,74,0.2); }
+
+/* ── CONTENT ── */
+.content { flex: 1; overflow-y: auto; padding: 0 24px 24px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── STATS ── */
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 20px; }
+.stat-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; }
+.stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; font-weight: 500; }
+.stat-value { font-size: 26px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* ── TABLE ── */
+.table-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.table-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 0.5px solid var(--border); gap: 10px; }
+.table-toolbar-left { display: flex; align-items: center; gap: 12px; }
+.table-title { font-size: 13px; font-weight: 600; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
+th { text-align: left; padding: 10px 16px; font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 0.5px solid var(--border); white-space: nowrap; }
+td { padding: 12px 16px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+.tr-normal { cursor: pointer; }
+.tr-normal:hover td { background: var(--bg3); }
+.tr-conflict td { background: var(--red-dim); }
+.tr-conflict:hover td { background: rgba(226,75,74,0.16); }
+.tr-warning td { background: var(--amber-dim); }
+.tr-warning:hover td { background: rgba(232,160,32,0.16); }
+.tr-option { opacity: 0.45; }
+.tr-option:hover td { background: var(--bg3); opacity: 1; }
+.chantier-name { font-weight: 600; font-size: 13px; }
+.chantier-addr { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.conflict-msg { font-size: 11px; margin-top: 3px; font-weight: 500; }
+.conflict-msg.red { color: var(--red); }
+.conflict-msg.amber { color: var(--amber); }
+.chef-row { display: flex; align-items: center; gap: 7px; }
+.chef-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+.badge-green { background: var(--green-dim); color: var(--green); }
+.badge-blue { background: var(--blue-dim); color: var(--blue); }
+.badge-gray { background: rgba(136,135,128,0.15); color: #888; }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.badge-orange { background: var(--orange-dim); color: var(--orange); }
+.sync-icon { font-size: 15px; text-align: center; }
+
+/* ── CALENDAR ── */
+.cal-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.cal-month-label { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; min-width: 150px; }
+.cal-days-header { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; margin-bottom: 3px; }
+.cal-day-name { text-align: center; font-size: 10px; color: var(--text3); padding: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.cal-cell { min-height: 90px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: 8px; padding: 6px 7px; }
+.cal-cell.other-month { opacity: 0.3; }
+.cal-cell.today { border-color: var(--orange); }
+.cal-date { font-size: 11px; color: var(--text3); margin-bottom: 4px; font-weight: 500; }
+.cal-cell.today .cal-date { color: var(--orange); font-weight: 700; }
+.cal-event { font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-bottom: 2px; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; cursor: pointer; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.cal-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+.cal-legend-color { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+/* ── TEAM ── */
+.team-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.team-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+.team-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.team-name { font-size: 14px; font-weight: 600; }
+.team-chantier-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; background: var(--bg3); border-radius: 8px; margin-bottom: 6px; }
+.team-chantier-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.team-chantier-name { font-size: 12px; font-weight: 600; }
+.team-chantier-dates { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.team-role-tag { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 99px; margin-top: 2px; font-weight: 500; }
+.team-empty { font-size: 12px; color: var(--text3); font-style: italic; padding: 8px 0; }
+
+/* ── MESSAGERIE ── */
+.chat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 0; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; height: calc(100vh - 160px); }
+.chat-sidebar { border-right: 0.5px solid var(--border); display: flex; flex-direction: column; }
+.chat-sidebar-title { padding: 14px 16px; font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 0.5px solid var(--border); }
+.chat-rooms { flex: 1; overflow-y: auto; }
+.chat-room-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; transition: all 0.12s; border-bottom: 0.5px solid var(--border); }
+.chat-room-item:hover { background: var(--bg3); }
+.chat-room-item.active { background: var(--orange-dim); }
+.chat-room-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.chat-room-name { font-size: 13px; font-weight: 500; }
+.chat-room-last { font-size: 11px; color: var(--text3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-unread { margin-left: auto; background: var(--orange); color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 99px; flex-shrink: 0; }
+.chat-main { display: flex; flex-direction: column; }
+.chat-header { padding: 14px 18px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.chat-header-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.chat-header-name { font-size: 14px; font-weight: 600; }
+.chat-header-desc { font-size: 11px; color: var(--text3); }
+.chat-messages { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.chat-msg { display: flex; align-items: flex-end; gap: 10px; }
+.chat-msg.mine { flex-direction: row-reverse; }
+.chat-bubble { max-width: 65%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+.chat-bubble-other { background: var(--bg3); border-bottom-left-radius: 4px; }
+.chat-bubble-mine { background: var(--orange); color: white; border-bottom-right-radius: 4px; }
+.chat-bubble-sender { font-size: 11px; color: var(--text3); margin-bottom: 4px; font-weight: 500; }
+.chat-bubble-mine .chat-bubble-sender { color: rgba(255,255,255,0.7); text-align: right; }
+.chat-bubble-time { font-size: 10px; color: var(--text3); margin-top: 4px; }
+.chat-bubble-mine .chat-bubble-time { color: rgba(255,255,255,0.6); text-align: right; }
+.chat-input-row { padding: 12px 16px; border-top: 0.5px solid var(--border); display: flex; gap: 10px; align-items: flex-end; }
+.chat-input {
+  flex: 1; padding: 10px 14px;
+  background: var(--bg3); border: 0.5px solid var(--border2);
+  border-radius: 22px; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  resize: none; max-height: 100px; line-height: 1.4;
+}
+.chat-input:focus { outline: none; border-color: var(--orange); }
+.chat-send-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--orange); border: none;
+  cursor: pointer; transition: all 0.12s;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.chat-send-btn:hover { background: var(--orange2); }
+.chat-send-btn svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── MON PLANNING ── */
+.my-chantier-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 12px; }
+.my-chantier-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.my-chantier-color { width: 4px; height: 40px; border-radius: 2px; flex-shrink: 0; }
+.my-chantier-name { font-size: 16px; font-weight: 700; }
+.my-chantier-client { font-size: 12px; color: var(--text3); }
+.my-info-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.my-info-block { background: var(--bg3); border-radius: 8px; padding: 10px 12px; }
+.my-info-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; font-weight: 600; }
+.my-info-value { font-size: 13px; font-weight: 500; }
+.my-empty { text-align: center; padding: 60px 20px; color: var(--text3); font-size: 14px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+  z-index: 50; display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border: 0.5px solid var(--border2);
+  border-radius: var(--radius-xl); padding: 26px;
+  width: 100%; max-width: 540px;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 22px; letter-spacing: -0.02em; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; display: block; font-weight: 600; }
+.form-input {
+  width: 100%; padding: 10px 12px;
+  background: var(--bg3); border: 0.5px solid var(--border2);
+  border-radius: var(--radius); color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  transition: border-color 0.12s;
+}
+.form-input:focus { outline: none; border-color: var(--orange); }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 0.5px solid var(--border); }
+
+/* ── PROFILE MODAL ── */
+.profile-avatar-upload { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 22px; }
+.profile-avatar-big { width: 80px; height: 80px; border-radius: 50%; cursor: pointer; position: relative; }
+.profile-avatar-big::after { content: '✎'; position: absolute; bottom: 0; right: 0; width: 24px; height: 24px; background: var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; border: 2px solid var(--bg2); }
+.profile-avatar-hint { font-size: 12px; color: var(--text3); }
+
+/* ── SYNC BAR ── */
+.sync-bar {
+  padding: 8px 24px;
+  background: var(--bg2); border-top: 0.5px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--text3);
+  flex-shrink: 0;
+}
+.sync-indicator { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.sync-indicator.syncing { background: var(--amber); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%);
+  background: var(--bg4); border: 0.5px solid var(--border2);
+  color: var(--text); padding: 10px 18px; border-radius: 99px;
+  font-size: 13px; font-weight: 500;
+  z-index: 999; opacity: 0; transition: opacity 0.3s;
+  white-space: nowrap; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  :root { --sidebar: 0px; }
+  .sidebar { display: none; }
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .team-grid { grid-template-columns: 1fr 1fr; }
+  .chat-layout { grid-template-columns: 1fr; }
+  .chat-sidebar { display: none; }
+  .my-info-grid { grid-template-columns: 1fr 1fr; }
+  .topbar { padding: 14px 16px 0; }
+  .content { padding: 0 16px 80px; }
+  .form-row { grid-template-columns: 1fr; }
+  .mobile-nav {
+    display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg2); border-top: 0.5px solid var(--border);
+    z-index: 20; padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  }
+  .mobile-nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 4px; cursor: pointer; color: var(--text3); font-size: 10px;
+    border: none; background: none; font-family: 'DM Sans', sans-serif;
+    transition: color 0.12s;
+  }
+  .mobile-nav-item.active { color: var(--orange); }
+  .mobile-nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+}
+@media (min-width: 769px) { .mobile-nav { display: none; } }
+</style>
+</head>
+<body>
+
+
+<!-- POLITIQUE DE CONFIDENTIALITE -->
+<div id="politique" style="position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.92);display:none;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#161616;border:0.5px solid rgba(255,255,255,0.12);border-radius:20px;padding:32px;width:100%;max-width:480px;max-height:90vh;display:flex;flex-direction:column;gap:20px;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:36px;height:36px;border-radius:10px;background:#E8722A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0;">
+        <div style="width:16px;height:3px;border-radius:1px;background:white;"></div>
+        <div style="width:11px;height:3px;border-radius:1px;background:white;opacity:0.6;"></div>
+        <div style="width:7px;height:3px;border-radius:1px;background:white;opacity:0.3;"></div>
+      </div>
+      <div style="font-size:18px;font-weight:700;letter-spacing:-0.03em;">LE <span style="color:#E8722A;font-weight:300;">BOARD</span></div>
+    </div>
+    <div style="font-size:16px;font-weight:700;">Politique de confidentialite</div>
+    <div style="overflow-y:auto;flex:1;padding-right:4px;">
+      <p style="font-size:11px;font-weight:600;color:#f0f0f0;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">1. Donnees collectees</p>
+      <p style="font-size:13px;color:#888;line-height:1.7;margin-bottom:14px;">Le Board collecte uniquement les donnees necessaires : noms des membres, affectations aux chantiers et photo de profil (facultative). Aucune donnee sensible n'est collectee.</p>
+      <p style="font-size:11px;font-weight:600;color:#f0f0f0;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">2. Utilisation</p>
+      <p style="font-size:13px;color:#888;line-height:1.7;margin-bottom:14px;">Ces donnees sont utilisees exclusivement pour l'organisation interne des chantiers. Elles ne sont jamais transmises a des tiers ni utilisees a des fins commerciales.</p>
+      <p style="font-size:11px;font-weight:600;color:#f0f0f0;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">3. Securite</p>
+      <p style="font-size:13px;color:#888;line-height:1.7;margin-bottom:14px;">L'acces est reserve aux membres autorises. Toute session inactive depuis plus d'1 heure est automatiquement fermee pour proteger vos donnees.</p>
+      <p style="font-size:11px;font-weight:600;color:#f0f0f0;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">4. Vos droits (RGPD)</p>
+      <p style="font-size:13px;color:#888;line-height:1.7;">Vous disposez d'un droit d'acces, de rectification et de suppression de vos donnees. Pour exercer ces droits, contactez un fondateur de l'equipe.</p>
+    </div>
+    <label style="display:flex;align-items:flex-start;gap:10px;padding:14px;background:#1e1e1e;border-radius:10px;cursor:pointer;">
+      <input type="checkbox" id="check-politique" onchange="document.getElementById('btn-accept').disabled=!this.checked;document.getElementById('btn-accept').style.opacity=this.checked?'1':'0.35';" style="width:18px;height:18px;accent-color:#E8722A;cursor:pointer;flex-shrink:0;margin-top:1px;">
+      <span style="font-size:13px;line-height:1.5;">J'ai lu et j'accepte la politique de confidentialite de l'application Le Board.</span>
+    </label>
+    <div style="display:flex;gap:10px;">
+      <button onclick="showToast('Vous devez accepter pour utiliser l\'app')" style="flex:1;padding:13px;border-radius:10px;background:#262626;border:none;color:#555;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Refuser</button>
+      <button id="btn-accept" disabled onclick="accepterPolitique()" style="flex:1;padding:13px;border-radius:10px;background:#E8722A;border:none;color:white;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;opacity:0.35;">Accepter et continuer</button>
+    </div>
+  </div>
+</div>
+
+<!-- SESSION EXPIREE -->
+<div id="session-expired" style="position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#161616;border:0.5px solid rgba(255,255,255,0.12);border-radius:20px;padding:36px;text-align:center;max-width:340px;width:100%;">
+    <div style="font-size:42px;margin-bottom:16px;">&#128274;</div>
+    <div style="font-size:18px;font-weight:700;margin-bottom:10px;">Session expiree</div>
+    <div style="font-size:13px;color:#888;margin-bottom:28px;line-height:1.6;">Votre session a expire apres 1 heure d'inactivite pour proteger vos donnees.</div>
+    <button onclick="retourLogin()" style="width:100%;padding:13px;border-radius:10px;background:#E8722A;border:none;color:white;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">Se reconnecter</button>
+  </div>
+</div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-icon">
+    <div class="splash-bar" style="width:28px;height:5px"></div>
+    <div class="splash-bar" style="width:20px;height:5px;opacity:0.6"></div>
+    <div class="splash-bar" style="width:12px;height:5px;opacity:0.3"></div>
+  </div>
+  <div class="splash-title">LE <span>BOARD</span></div>
+  <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+</div>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-inner">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <div class="bar" style="width:22px;height:4px"></div>
+        <div class="bar" style="width:16px;height:4px;opacity:0.6"></div>
+        <div class="bar" style="width:10px;height:4px;opacity:0.3"></div>
+      </div>
+      <div class="login-logo-text">LE <span>BOARD</span></div>
+    </div>
+    <div class="login-card">
+      
+      <div id="founder-btns"></div>
+      <div class="login-divider">accès collaborateur</div>
+      <select class="collab-select" id="collab-select">
+        <option value="">Choisir...</option>
+        <option value="tony">Tony</option>
+        <option value="camille">Camille</option>
+        <option value="sebastien">Sébastien</option>
+        <option value="alexandre">Alexandre</option>
+      </select>
+      <button class="btn-collab-login" onclick="loginCollab()">Accéder à mon planning</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div style="height:2px;background:rgba(232,114,42,0.15);"><div id="session-fill" style="height:100%;background:#E8722A;width:100%;"></div></div><div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">
+            <div class="bar" style="width:16px;height:3px"></div>
+            <div class="bar" style="width:11px;height:3px;opacity:0.6"></div>
+            <div class="bar" style="width:7px;height:3px;opacity:0.3"></div>
+          </div>
+          <div class="sidebar-logo-name">LE <span>BOARD</span></div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group-title" id="nav-main-label">Principal</div>
+        <button class="nav-item active" id="nav-planning" onclick="showPage('planning',this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Planning
+        </button>
+        <button class="nav-item" id="nav-calendrier" onclick="showPage('calendrier',this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Calendrier
+        </button>
+        <button class="nav-item" id="nav-equipe" onclick="showPage('equipe',this)">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Équipe
+        </button>
+        <button class="nav-item" id="nav-messagerie" onclick="showPage('messagerie',this)">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Messagerie
+          <span class="nav-badge" id="msg-badge" style="display:none">2</span>
+        </button>
+        <button class="nav-item" id="nav-messagerie" onclick="showPage('messagerie',this)" style="display:none">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messagerie
+          <span id="msg-badge" style="margin-left:auto;background:#E8722A;color:white;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;display:none">2</span>
+        </button>
+        <button class="nav-item" id="nav-mon-planning" onclick="showPage('mon-planning',this)" style="display:none">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Mon planning
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-user" onclick="openProfile()">
+          <div class="avatar" id="sidebar-avatar" style="width:32px;height:32px;font-size:12px"></div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="sidebar-name"></div>
+            <div class="sidebar-user-role" id="sidebar-role"></div>
+          </div>
+          <button class="logout-btn" onclick="event.stopPropagation();logout()" title="Déconnexion">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-row">
+          <div>
+            <div class="page-title" id="page-title">Planning</div>
+            <div class="page-sub" id="page-sub">Vue globale de tous les chantiers</div>
+          </div>
+          <div class="topbar-actions" id="topbar-actions"></div>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- PLANNING -->
+        <div class="page active" id="page-planning">
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="table-toolbar-left">
+                <span class="table-title">Chantiers</span>
+                <span class="legend-item"><span class="legend-dot" style="background:rgba(226,75,74,0.5)"></span>Conflit collab.</span>
+                <span class="legend-item"><span class="legend-dot" style="background:rgba(232,160,32,0.5)"></span>Avert. chef</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th>Chantier</th><th>Chef</th><th>Collaborateurs</th>
+                  <th>Début</th><th>Fin</th><th>Statut</th><th style="text-align:center">Cal.</th>
+                </tr></thead>
+                <tbody id="planning-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- CALENDRIER -->
+        <div class="page" id="page-calendrier">
+          <div class="cal-nav">
+            <button class="btn" onclick="prevMonth()">
+              <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="cal-month-label" id="cal-label"></div>
+            <button class="btn" onclick="nextMonth()">
+              <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="cal-days-header">
+            <div class="cal-day-name">Lun</div><div class="cal-day-name">Mar</div>
+            <div class="cal-day-name">Mer</div><div class="cal-day-name">Jeu</div>
+            <div class="cal-day-name">Ven</div><div class="cal-day-name">Sam</div>
+            <div class="cal-day-name">Dim</div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="cal-legend" id="cal-legend"></div>
+        </div>
+
+        <!-- EQUIPE -->
+        <div class="page" id="page-equipe">
+          <div class="team-grid" id="team-grid"></div>
+        </div>
+
+        <!-- MESSAGERIE -->
+        <div class="page" id="page-messagerie">
+          <div class="chat-layout">
+            <div class="chat-sidebar">
+              <div class="chat-sidebar-title">Conversations</div>
+              <div class="chat-rooms" id="chat-rooms"></div>
+            </div>
+            <div class="chat-main">
+              <div class="chat-header" id="chat-header"></div>
+              <div class="chat-messages" id="chat-messages"></div>
+              <div class="chat-input-row">
+                <textarea class="chat-input" id="chat-input" placeholder="Écrire un message..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+                <button class="chat-send-btn" onclick="sendMessage()">
+                  <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MESSAGERIE -->
+        <div class="page" id="page-messagerie">
+          <div style="display:grid;grid-template-columns:220px 1fr;background:#161616;border:0.5px solid rgba(255,255,255,0.07);border-radius:14px;overflow:hidden;height:calc(100vh - 180px);">
+            <div style="border-right:0.5px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;">
+              <div style="padding:14px 16px;font-size:10px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.12em;border-bottom:0.5px solid rgba(255,255,255,0.07);">Conversations</div>
+              <div id="chat-rooms" style="flex:1;overflow-y:auto;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;">
+              <div id="chat-header" style="padding:14px 18px;border-bottom:0.5px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:10px;"></div>
+              <div id="chat-messages" style="flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px;"></div>
+              <div style="padding:12px 16px;border-top:0.5px solid rgba(255,255,255,0.07);display:flex;gap:10px;align-items:flex-end;">
+                <textarea id="chat-input" placeholder="Écrire un message..." rows="1" onkeydown="handleChatKey(event)" style="flex:1;padding:10px 14px;background:#1e1e1e;border:0.5px solid rgba(255,255,255,0.12);border-radius:22px;color:#f0f0f0;font-family:DM Sans,sans-serif;font-size:13px;resize:none;max-height:100px;line-height:1.4;"></textarea>
+                <button onclick="sendMessage()" style="width:38px;height:38px;border-radius:50%;background:#E8722A;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MON PLANNING -->
+        <div class="page" id="page-mon-planning">
+          <div id="my-planning-content"></div>
+        </div>
+
+      </div>
+
+      <div class="sync-bar">
+        <div class="sync-indicator" id="sync-dot"></div>
+        <span id="sync-text">Prêt</span>
+        <span style="margin-left:auto;font-size:11px;color:var(--text3)" id="sync-time"></span>
+        <button class="btn" style="padding:5px 10px;font-size:11px" onclick="syncGoogleCalendar()" id="sync-btn">
+          <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Sync Google
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE NAV -->
+  <nav class="mobile-nav" id="mobile-nav">
+    <button class="mobile-nav-item active" onclick="showPage('planning',this)" id="mnav-planning">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Planning
+    </button>
+    <button class="mobile-nav-item" onclick="showPage('calendrier',this)" id="mnav-calendrier">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Calendrier
+    </button>
+    <button class="mobile-nav-item" onclick="showPage('equipe',this)" id="mnav-equipe">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Équipe
+    </button>
+    <button class="mobile-nav-item" onclick="showPage('messagerie',this)" id="mnav-messagerie">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Messages
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL CHANTIER -->
+<div class="modal-overlay" id="modal-chantier">
+  <div class="modal">
+    <div class="modal-title" id="modal-chantier-title">Nouveau chantier</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Nom du chantier *</label>
+        <input class="form-input" type="text" id="f-nom" placeholder="Ex: CDISCOUNT Bordeaux">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Client</label>
+        <input class="form-input" type="text" id="f-client" placeholder="Nom du client">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Adresse</label>
+      <input class="form-input" type="text" id="f-adresse" placeholder="Adresse complète">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Type de travaux</label>
+        <select class="form-input" id="f-type">
+          <option>Façade</option><option>Vitres</option>
+          <option>Toiture</option><option>Nettoyage industriel</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Statut</label>
+        <select class="form-input" id="f-statut">
+          <option>Confirmé</option><option>Prévu</option><option>Option</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Chef de projet *</label>
+        <select class="form-input" id="f-chef">
+          <option value="Florian">Florian</option><option value="Henri">Henri</option>
+          <option value="Franck">Franck</option><option value="Yoann">Yoann</option>
+          <option value="Thomas">Thomas</option><option value="Frédéric">Frédéric</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Collaborateurs</label>
+        <input class="form-input" type="text" id="f-collabs" placeholder="Tony, Camille...">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date début *</label>
+        <input class="form-input" type="date" id="f-debut">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date fin *</label>
+        <input class="form-input" type="date" id="f-fin">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Matériel</label>
+      <input class="form-input" type="text" id="f-materiel" placeholder="Drone, Perche télescopique, Nacelle...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <input class="form-input" type="text" id="f-notes" placeholder="Notes opérationnelles">
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal('modal-chantier')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveChantier()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROFILE -->
+<div class="modal-overlay" id="modal-profile">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-title">Mon profil</div>
+    <div class="profile-avatar-upload">
+      <div class="avatar profile-avatar-big" id="profile-avatar-big" style="width:80px;height:80px;font-size:24px" onclick="triggerAvatarUpload()"></div>
+      <div class="profile-avatar-hint">Cliquer pour changer la photo</div>
+      <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="handleAvatarChange(event)">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nom affiché</label>
+      <input class="form-input" type="text" id="profile-name-input">
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal('modal-profile')">Fermer</button>
+      <button class="btn btn-primary" onclick="saveProfile()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const MEMBERS = {
+  florian: { name:'Florian', color:'#E8722A', role:'fondateur' },
+  henri:   { name:'Henri',   color:'#E24B4A', role:'fondateur' },
+  franck:  { name:'Franck',  color:'#4A90D9', role:'fondateur' },
+  yoann:   { name:'Yoann',   color:'#888780', role:'fondateur' },
+  thomas:  { name:'Thomas',  color:'#8B7FD4', role:'fondateur' },
+  frederic:{ name:'Frédéric',color:'#52A85C', role:'fondateur' },
+  tony:    { name:'Tony',    color:'#D4A843', role:'collaborateur' },
+  camille: { name:'Camille', color:'#3BB8A8', role:'collaborateur' },
+  sebastien:{ name:'Sébastien',color:'#C67AB8', role:'collaborateur' },
+  alexandre:{ name:'Alexandre',color:'#7BB5E8', role:'collaborateur' },
+};
+const CHEF_COLORS = {
+  'Florian':'#E8722A','Henri':'#E24B4A','Franck':'#4A90D9',
+  'Yoann':'#888780','Thomas':'#8B7FD4','Frédéric':'#52A85C'
+};
+const STATUTS_ACTIFS = ['Confirmé','Prévu'];
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+let currentUser = null;
+let calYear = 2026, calMonth = 5;
+let editingId = null;
+
+let chantiers = [
+  { id:'c1', nom:'CDISCOUNT', client:'CDISCOUNT', adresse:'120-126 Quai de Bacalan, 33300 Bordeaux', type:'Vitres', statut:'Confirmé', chef:'Florian', debut:'2026-06-13', fin:'2026-06-19', collabs:['Franck','Frédéric','Thomas'], materiel:'Drone, Perche télescopique', notes:'Arrivée sur Bordeaux le 12/06' },
+  { id:'c2', nom:'Prison 36', client:'SODEXO', adresse:'Châteauroux', type:'Façade', statut:'Prévu', chef:'Henri', debut:'2026-05-19', fin:'2026-05-30', collabs:['Frédéric','Tony','Camille'], materiel:'Drone, Perche télescopique', notes:'Attente validation dates' },
+  { id:'c3', nom:'CAIG Brossolettes', client:'CAIG', adresse:'Troyes', type:'Façade', statut:'Prévu', chef:'Franck', debut:'2026-07-06', fin:'2026-07-09', collabs:['Tony'], materiel:'Drone, Perche télescopique, Nacelle', notes:'' },
+  { id:'c4', nom:'Petit poix carotte', client:'Planètes végétal', adresse:'Cestas', type:'Façade', statut:'Option', chef:'Franck', debut:'2026-06-23', fin:'2026-06-26', collabs:['Florian','Thomas','Alexandre'], materiel:'Drone, Perche télescopique, Nacelle', notes:'' },
+];
+
+let profiles = {};
+let messages = {
+  general: [
+    { id:'m1', user:'florian', text:'Bonjour tout le monde ! Le chantier CDISCOUNT est confirmé pour le 13 juin.', time:'09:12' },
+    { id:'m2', user:'henri', text:'Parfait, je prépare le matériel cette semaine.', time:'09:45' },
+    { id:'m3', user:'franck', text:'Je serai dispo pour le brief le 10 juin.', time:'10:03' },
+  ],
+  cdiscount: [
+    { id:'m4', user:'florian', text:'Rappel : départ Bordeaux le 12/06 à 6h00.', time:'Hier' },
+    { id:'m5', user:'frederic', text:'On prend le drone et les perches. Camion réservé.', time:'Hier' },
+  ],
+  prison36: [
+    { id:'m6', user:'henri', text:'Chantier Prison 36 : RDV sur place le 19/05 à 7h30.', time:'Lun.' },
+  ],
+};
+let activeRoom = 'general';
+const rooms = [
+  { id:'general', name:'Général', icon:'💬', desc:'Toute l\'équipe' },
+  { id:'cdiscount', name:'CDISCOUNT', icon:'🏢', desc:'Équipe chantier' },
+  { id:'prison36', name:'Prison 36', icon:'🏗', desc:'Équipe chantier' },
+];
+
+
+const SESSION_DURATION = 60 * 60 * 1000;
+let sessionTimer = null;
+
+function accepterPolitique() {
+  localStorage.setItem('lb_politique', '1');
+  document.getElementById('politique').style.display = 'none';
+  const accepted = localStorage.getItem('lb_politique'); if(accepted){ document.getElementById('login').style.display = 'block'; } else { document.getElementById('politique').style.display = 'flex'; }
+}
+
+function voirPolitique() {
+  document.getElementById('politique').style.display = 'flex';
+}
+
+function startSession() {
+  clearTimeout(sessionTimer);
+  sessionTimer = setTimeout(expireSession, SESSION_DURATION);
+  const fill = document.getElementById('session-fill');
+  if (fill) { fill.style.transition = 'none'; fill.style.width = '100%'; setTimeout(() => { fill.style.transition = 'width ' + (SESSION_DURATION/1000) + 's linear'; fill.style.width = '0%'; }, 60); }
+  ['click','keydown','touchstart'].forEach(e => document.addEventListener(e, resetSession, {passive: true}));
+}
+
+function resetSession() {
+  clearTimeout(sessionTimer);
+  sessionTimer = setTimeout(expireSession, SESSION_DURATION);
+  const fill = document.getElementById('session-fill');
+  if (fill) { fill.style.transition = 'none'; fill.style.width = '100%'; setTimeout(() => { fill.style.transition = 'width ' + (SESSION_DURATION/1000) + 's linear'; fill.style.width = '0%'; }, 60); }
+}
+
+function expireSession() {
+  ['click','keydown','touchstart'].forEach(e => document.removeEventListener(e, resetSession));
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('session-expired').style.display = 'flex';
+  currentUser = null;
+}
+
+function retourLogin() {
+  document.getElementById('session-expired').style.display = 'none';
+  buildFounderBtns();
+  document.getElementById('login').style.display = 'block';
+}
+
+function init() {
+  buildFounderBtns();
+  setTimeout(() => {
+    document.getElementById('splash').style.display = 'none';
+    document.getElementById('login').style.display = 'block';
+  }, 1500);
+}
+
+function buildFounderBtns() {
+  const founders = ['florian','henri','franck','yoann','thomas','frederic'];
+  const container = document.getElementById('founder-btns');
+  container.style.display = 'grid';
+  container.style.gridTemplateColumns = '1fr 1fr';
+  container.style.gap = '8px';
+  container.innerHTML = founders.map(key => {
+    const m = MEMBERS[key];
+    const prof = profiles[key] || {};
+    const initials = m.name.slice(0,2).toUpperCase();
+    const imgTag = prof.avatar ? `<img src="${prof.avatar}" alt="">` : '';
+    return `<button onclick="login('${key}')" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px;background:#1e1e1e;border:0.5px solid rgba(255,255,255,0.07);border-radius:12px;cursor:pointer;transition:all 0.14s;width:100%;" onmouseover="this.style.background='#262626'" onmouseout="this.style.background='#1e1e1e'">
+      <div class="avatar" style="width:52px;height:52px;font-size:17px;background:${m.color}">
+        ${imgTag}<span class="avatar-initials">${prof.avatar?'':initials}</span>
+      </div>
+      <div style="font-size:13px;font-weight:600;color:#f0f0f0;">${m.name}</div>
+    </button>`;
+  }).join('');
+}
+
+function login(key) {
+  currentUser = key;
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  setupUI();
+  renderAll();
+  showPage('planning', document.getElementById('nav-planning'));
+  
+}
+
+function loginCollab() {
+  const val = document.getElementById('collab-select').value;
+  if (!val) { showToast('Veuillez choisir un collaborateur'); return; }
+  currentUser = val;
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  setupUI();
+  renderAll();
+  showPage('mon-planning', document.getElementById('nav-mon-planning'));
+  startSession();
+}
+
+function logout() {
+  clearTimeout(sessionTimer);
+  ['click','keydown','touchstart'].forEach(e => document.removeEventListener(e, resetSession));
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  buildFounderBtns();
+  document.getElementById('login').style.display = 'block';
+}
+
+function setupUI() {
+  const m = MEMBERS[currentUser];
+  const prof = profiles[currentUser] || {};
+  const isFounder = m.role === 'fondateur';
+  const initials = m.name.slice(0,2).toUpperCase();
+
+  const avHTML = (size, fontSize) => {
+    const imgTag = prof.avatar ? `<img src="${prof.avatar}" alt="">` : '';
+    return `<div class="avatar" id="sidebar-avatar" style="width:${size}px;height:${size}px;font-size:${fontSize}px;background:${m.color}">${imgTag}<span class="avatar-initials">${prof.avatar?'':initials}</span></div>`;
+  };
+
+  document.getElementById('sidebar-avatar').outerHTML = avHTML(32, 12);
+  document.getElementById('sidebar-name').textContent = m.name;
+  document.getElementById('sidebar-role').textContent = '';
+
+  document.getElementById('nav-equipe').style.display = isFounder ? 'flex' : 'none';
+  document.getElementById('nav-messagerie').style.display = 'flex';
+  document.getElementById('nav-mon-planning').style.display = isFounder ? 'none' : 'flex';
+
+  const mnavEquipe = document.getElementById('mnav-equipe');
+  if (mnavEquipe) mnavEquipe.style.display = isFounder ? 'flex' : 'none';
+
+  if (isFounder) {
+    document.getElementById('topbar-actions').innerHTML = `
+      <button class="btn btn-primary" onclick="openModal('modal-chantier');editingId=null;document.getElementById('modal-chantier-title').textContent='Nouveau chantier'">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nouveau chantier
+      </button>`;
+  } else {
+    document.getElementById('topbar-actions').innerHTML = '';
+  }
+}
+
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  const titles = {
+    planning: ['Planning', 'Vue globale de tous les chantiers'],
+    calendrier: ['Calendrier', 'Vue mensuelle par chef de projet'],
+    equipe: ['Équipe', 'Disponibilités et affectations'],
+    messagerie: ['Messagerie', 'Communication interne'],
+    'mon-planning': ['Mon planning', 'Vos chantiers à venir'],
+  };
+  const t = titles[name] || ['',''];
+  document.getElementById('page-title').textContent = t[0];
+  document.getElementById('page-sub').textContent = t[1];
+
+  if (name === 'calendrier') renderCalendar();
+  if (name === 'equipe') renderTeam();
+  if (name === 'messagerie') renderChat();
+  if (name === 'mon-planning') renderMyPlanning();
+}
+
+function detectConflicts() {
+  const res = {};
+  const actifs = chantiers.filter(c => STATUTS_ACTIFS.includes(c.statut));
+  for (const c of chantiers) {
+    res[c.id] = { collab: null, chef: null };
+    const cs = new Date(c.debut), ce = new Date(c.fin);
+    for (const o of actifs) {
+      if (o.id === c.id) continue;
+      const os = new Date(o.debut), oe = new Date(o.fin);
+      if (!(cs < oe && ce > os)) continue;
+      if (STATUTS_ACTIFS.includes(c.statut)) {
+        if (!res[c.id].collab) {
+          for (const col of c.collabs) {
+            if (o.collabs.includes(col)) { res[c.id].collab = `🚫 ${col} déjà sur "${o.nom}"`; break; }
+          }
+        }
+        if (!res[c.id].chef && c.chef === o.chef)
+          res[c.id].chef = `⚠ ${c.chef} aussi sur "${o.nom}"`;
+      }
+    }
+  }
+  return res;
+}
+
+function renderAll() { renderStats(); renderPlanning(); }
+
+function renderStats() {
+  const actifs = chantiers.filter(c => STATUTS_ACTIFS.includes(c.statut)).length;
+  const options = chantiers.filter(c => c.statut === 'Option').length;
+  const conf = detectConflicts();
+  const nbConflict = Object.values(conf).filter(c => c.collab).length;
+  const nbWarn = Object.values(conf).filter(c => c.chef && !c.collab).length;
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Actifs</div><div class="stat-value">${actifs}</div><div class="stat-sub">Confirmé + Prévu</div></div>
+    <div class="stat-card"><div class="stat-label">Options</div><div class="stat-value">${options}</div><div class="stat-sub">Non synchronisés</div></div>
+    <div class="stat-card"><div class="stat-label">Conflits</div><div class="stat-value" style="color:var(--red)">${nbConflict}</div><div class="stat-sub">Collaborateur</div></div>
+    <div class="stat-card"><div class="stat-label">Alertes</div><div class="stat-value" style="color:var(--amber)">${nbWarn}</div><div class="stat-sub">Chef multi-chantiers</div></div>`;
+}
+
+function renderPlanning() {
+  const conf = detectConflicts();
+  let html = '';
+  for (const c of chantiers) {
+    const cf = conf[c.id];
+    let cls = c.statut === 'Option' ? 'tr-option' : cf.collab ? 'tr-conflict' : cf.chef ? 'tr-warning' : 'tr-normal';
+    const color = CHEF_COLORS[c.chef] || '#666';
+    const sb = c.statut === 'Confirmé' ? 'badge-green' : c.statut === 'Prévu' ? 'badge-blue' : 'badge-gray';
+    const synced = STATUTS_ACTIFS.includes(c.statut) && !cf.collab;
+    const isFounder = MEMBERS[currentUser]?.role === 'fondateur';
+    const editBtn = isFounder ? `<button onclick="event.stopPropagation();editChantier('${c.id}')" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 6px;border-radius:4px;font-size:11px" title="Modifier">✎</button>` : '';
+    html += `<tr class="${cls}" onclick="${isFounder ? `editChantier('${c.id}')` : ''}">
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:3px;height:36px;border-radius:2px;background:${color};flex-shrink:0"></div>
+          <div>
+            <div class="chantier-name">${c.nom}</div>
+            <div class="chantier-addr">${c.client} — ${c.adresse}</div>
+            ${cf.collab ? `<div class="conflict-msg red">${cf.collab}</div>` : ''}
+            ${cf.chef && !cf.collab ? `<div class="conflict-msg amber">${cf.chef}</div>` : ''}
+          </div>
+        </div>
+      </td>
+      <td><div class="chef-row"><div class="chef-dot" style="background:${color}"></div>${c.chef}</div></td>
+      <td style="font-size:12px;color:var(--text2)">${c.collabs.join(', ') || '—'}</td>
+      <td style="font-size:12px;white-space:nowrap">${fmtDate(c.debut)}</td>
+      <td style="font-size:12px;white-space:nowrap">${fmtDate(c.fin)}</td>
+      <td><span class="badge ${sb}">${c.statut}</span></td>
+      <td class="sync-icon" style="color:${synced?'var(--green)':'var(--red)'}">${synced?'✓':'✗'}</td>
+    </tr>`;
+  }
+  document.getElementById('planning-tbody').innerHTML = html;
+}
+
+function renderCalendar() {
+  document.getElementById('cal-label').textContent = MONTHS[calMonth] + ' ' + calYear;
+  const first = new Date(calYear, calMonth, 1);
+  let dow = first.getDay(); if (dow === 0) dow = 7;
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+  const today = new Date();
+  let cells = [];
+  for (let i = dow - 1; i > 0; i--) cells.push({ d: daysInPrev - i + 1, cur: false });
+  for (let d = 1; d <= daysInMonth; d++) cells.push({ d, cur: true });
+  while (cells.length % 7 !== 0) cells.push({ d: cells.length - daysInMonth - (dow - 1) + 1, cur: false });
+
+  let html = '';
+  for (const cell of cells) {
+    const isToday = cell.cur && cell.d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear();
+    const ds = cell.cur ? `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(cell.d).padStart(2,'0')}` : null;
+    let evts = '';
+    if (ds) {
+      for (const c of chantiers) {
+        if (!STATUTS_ACTIFS.includes(c.statut)) continue;
+        if (ds >= c.debut && ds <= c.fin) {
+          const col = CHEF_COLORS[c.chef] || '#666';
+          evts += `<div class="cal-event" style="background:${col}" title="${c.nom}">${c.nom}</div>`;
+        }
+      }
+    }
+    html += `<div class="cal-cell ${!cell.cur?'other-month':''} ${isToday?'today':''}">
+      <div class="cal-date">${cell.d}</div>${evts}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+  document.getElementById('cal-legend').innerHTML = Object.entries(CHEF_COLORS).map(([n,c]) =>
+    `<div class="cal-legend-item"><div class="cal-legend-color" style="background:${c}"></div>${n}</div>`).join('');
+}
+
+function prevMonth() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); }
+function nextMonth() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); }
+
+function renderTeam() {
+  const html = Object.entries(MEMBERS).map(([key, m]) => {
+    const prof = profiles[key] || {};
+    const init = m.name.slice(0,2).toUpperCase();
+    const imgTag = prof.avatar ? `<img src="${prof.avatar}" alt="">` : '';
+    const avatarSpan = prof.avatar ? '' : `<span class="avatar-initials">${init}</span>`;
+    const tag = '';
+    let items = '';
+    for (const c of chantiers) {
+      if (!STATUTS_ACTIFS.includes(c.statut)) continue;
+      if (c.chef === m.name || c.collabs.includes(m.name)) {
+        const col = CHEF_COLORS[c.chef] || '#666';
+        const role = c.chef === m.name ? 'Chef' : 'Collab.';
+        items += `<div class="team-chantier-item">
+          <div class="team-chantier-dot" style="background:${col}"></div>
+          <div><div class="team-chantier-name">${c.nom} <span style="font-size:10px;color:var(--text3);font-weight:400">${role}</span></div>
+          <div class="team-chantier-dates">${fmtDate(c.debut)} → ${fmtDate(c.fin)}</div></div>
+        </div>`;
+      }
+    }
+    if (!items) items = `<div class="team-empty">Aucun chantier planifié</div>`;
+    return `<div class="team-card">
+      <div class="team-card-header">
+        <div class="avatar" style="width:42px;height:42px;font-size:15px;background:${m.color};flex-shrink:0">${imgTag}${avatarSpan}</div>
+        <div><div class="team-name">${m.name}</div>${tag}</div>
+      </div>${items}</div>`;
+  }).join('');
+  document.getElementById('team-grid').innerHTML = html;
+}
+
+function renderChat() {
+  const roomsHtml = rooms.map(r => {
+    const msgs = messages[r.id] || [];
+    const last = msgs[msgs.length - 1];
+    const unread = r.id !== activeRoom && msgs.length > 0 ? `<span class="chat-unread">!</span>` : '';
+    return `<div class="chat-room-item ${r.id===activeRoom?'active':''}" onclick="switchRoom('${r.id}')">
+      <div class="chat-room-icon" style="background:var(--bg4)">${r.icon}</div>
+      <div style="min-width:0;flex:1">
+        <div class="chat-room-name">${r.name}</div>
+        <div class="chat-room-last">${last ? last.text : 'Aucun message'}</div>
+      </div>${unread}
+    </div>`;
+  }).join('');
+  document.getElementById('chat-rooms').innerHTML = roomsHtml;
+
+  const room = rooms.find(r => r.id === activeRoom);
+  document.getElementById('chat-header').innerHTML = `
+    <div class="chat-header-icon" style="background:var(--bg3)">${room.icon}</div>
+    <div><div class="chat-header-name">${room.name}</div><div class="chat-header-desc">${room.desc}</div></div>`;
+
+  const msgs = messages[activeRoom] || [];
+  const msgsHtml = msgs.map(msg => {
+    const isMine = msg.user === currentUser;
+    const m = MEMBERS[msg.user] || { name: msg.user, color: '#666' };
+    const prof = profiles[msg.user] || {};
+    const init = m.name.slice(0,2).toUpperCase();
+    const imgTag = prof.avatar ? `<img src="${prof.avatar}" alt="">` : '';
+    const avSpan = prof.avatar ? '' : `<span class="avatar-initials">${init}</span>`;
+    const avatar = `<div class="avatar" style="width:28px;height:28px;font-size:10px;background:${m.color};flex-shrink:0">${imgTag}${avSpan}</div>`;
+    return `<div class="chat-msg ${isMine?'mine':''}">
+      ${!isMine ? avatar : ''}
+      <div>
+        <div class="chat-bubble ${isMine?'chat-bubble-mine':'chat-bubble-other'}">
+          ${!isMine ? `<div class="chat-bubble-sender">${m.name}</div>` : ''}
+          ${msg.type==="gif"||msg.type==="photo"?"<img src=\""+msg.url+"\" style=\"max-width:200px;border-radius:8px;display:block;\">":msg.text}
+          <div class="chat-bubble-time">${msg.time}</div>
+        </div>
+      </div>
+      ${isMine ? avatar : ''}
+    </div>`;
+  }).join('');
+  document.getElementById('chat-messages').innerHTML = msgsHtml;
+  document.getElementById('chat-messages').scrollTop = 9999;
+}
+
+function switchRoom(id) { activeRoom = id; renderChat(); }
+
+function handleChatKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  if (!messages[activeRoom]) messages[activeRoom] = [];
+  const now = new Date();
+  messages[activeRoom].push({
+    id: 'm' + Date.now(), user: currentUser, text,
+    time: now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0')
+  });
+  input.value = '';
+  renderChat();
+}
+
+function renderMyPlanning() {
+  const m = MEMBERS[currentUser];
+  if (!m) return;
+  const myChantiers = chantiers.filter(c =>
+    STATUTS_ACTIFS.includes(c.statut) && (c.collabs.includes(m.name) || c.chef === m.name)
+  );
+  if (myChantiers.length === 0) {
+    document.getElementById('my-planning-content').innerHTML = `<div class="my-empty">Aucun chantier planifié pour le moment.</div>`;
+    return;
+  }
+  document.getElementById('my-planning-content').innerHTML = myChantiers.map(c => {
+    const color = CHEF_COLORS[c.chef] || '#666';
+    const sb = c.statut === 'Confirmé' ? 'badge-green' : 'badge-blue';
+    return `<div class="my-chantier-card">
+      <div class="my-chantier-header">
+        <div class="my-chantier-color" style="background:${color}"></div>
+        <div>
+          <div class="my-chantier-name">${c.nom} <span class="badge ${sb}" style="font-size:11px;vertical-align:middle">${c.statut}</span></div>
+          <div class="my-chantier-client">${c.client}</div>
+        </div>
+      </div>
+      <div class="my-info-grid">
+        <div class="my-info-block"><div class="my-info-label">Début</div><div class="my-info-value">${fmtDate(c.debut)}</div></div>
+        <div class="my-info-block"><div class="my-info-label">Fin</div><div class="my-info-value">${fmtDate(c.fin)}</div></div>
+        <div class="my-info-block"><div class="my-info-label">Chef</div><div class="my-info-value">${c.chef}</div></div>
+        <div class="my-info-block" style="grid-column:1/-1"><div class="my-info-label">Adresse</div><div class="my-info-value">${c.adresse}</div></div>
+        ${c.materiel ? `<div class="my-info-block" style="grid-column:1/-1"><div class="my-info-label">Matériel</div><div class="my-info-value">${c.materiel}</div></div>` : ''}
+        ${c.notes ? `<div class="my-info-block" style="grid-column:1/-1"><div class="my-info-label">Notes</div><div class="my-info-value" style="font-weight:400;color:var(--text2)">${c.notes}</div></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function editChantier(id) {
+  const c = chantiers.find(x => x.id === id);
+  if (!c) return;
+  editingId = id;
+  document.getElementById('modal-chantier-title').textContent = 'Modifier le chantier';
+  document.getElementById('f-nom').value = c.nom;
+  document.getElementById('f-client').value = c.client;
+  document.getElementById('f-adresse').value = c.adresse;
+  document.getElementById('f-type').value = c.type;
+  document.getElementById('f-statut').value = c.statut;
+  document.getElementById('f-chef').value = c.chef;
+  document.getElementById('f-collabs').value = c.collabs.join(', ');
+  document.getElementById('f-debut').value = c.debut;
+  document.getElementById('f-fin').value = c.fin;
+  document.getElementById('f-materiel').value = c.materiel;
+  document.getElementById('f-notes').value = c.notes;
+  openModal('modal-chantier');
+}
+
+function saveChantier() {
+  const nom = document.getElementById('f-nom').value.trim();
+  const debut = document.getElementById('f-debut').value;
+  const fin = document.getElementById('f-fin').value;
+  if (!nom || !debut || !fin) { showToast('Nom, début et fin sont obligatoires'); return; }
+  const data = {
+    nom, client: document.getElementById('f-client').value.trim(),
+    adresse: document.getElementById('f-adresse').value.trim(),
+    type: document.getElementById('f-type').value,
+    statut: document.getElementById('f-statut').value,
+    chef: document.getElementById('f-chef').value,
+    collabs: document.getElementById('f-collabs').value.split(',').map(s=>s.trim()).filter(Boolean),
+    debut, fin,
+    materiel: document.getElementById('f-materiel').value.trim(),
+    notes: document.getElementById('f-notes').value.trim(),
+  };
+  if (editingId) {
+    const idx = chantiers.findIndex(c => c.id === editingId);
+    if (idx >= 0) chantiers[idx] = { ...chantiers[idx], ...data };
+    showToast('Chantier mis à jour');
+  } else {
+    chantiers.push({ id: 'c' + Date.now(), ...data });
+    showToast('Chantier créé');
+  }
+  closeModal('modal-chantier'); editingId = null; renderAll();
+}
+
+function openProfile() {
+  const m = MEMBERS[currentUser];
+  const prof = profiles[currentUser] || {};
+  const init = m.name.slice(0,2).toUpperCase();
+  const pa = document.getElementById('profile-avatar-big');
+  pa.style.background = m.color;
+  pa.innerHTML = prof.avatar
+    ? `<img src="${prof.avatar}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
+    : `<span style="position:relative;z-index:1">${init}</span>`;
+  document.getElementById('profile-name-input').value = m.name;
+  openModal('modal-profile');
+}
+
+function triggerAvatarUpload() { document.getElementById('avatar-input').click(); }
+
+function handleAvatarChange(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    if (!profiles[currentUser]) profiles[currentUser] = {};
+    profiles[currentUser].avatar = ev.target.result;
+    document.getElementById('profile-avatar-big').innerHTML =
+      `<img src="${ev.target.result}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveProfile() {
+  showToast('Profil sauvegardé'); closeModal('modal-profile');
+  setupUI(); renderAll();
+}
+
+function syncGoogleCalendar() {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-text');
+  dot.classList.add('syncing');
+  txt.textContent = 'Synchronisation Google Calendar...';
+  setTimeout(() => {
+    dot.classList.remove('syncing');
+    txt.textContent = 'Synchronisé avec Google Calendar';
+    document.getElementById('sync-time').textContent = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    showToast('Calendrier Google mis à jour');
+  }, 2200);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function fmtDate(str) {
+  if (!str) return '—';
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric' });
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+document.getElementById('sync-time').textContent =
+  new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+
+init();
+</script>
+</body>
+</html>
